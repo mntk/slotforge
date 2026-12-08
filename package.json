@@ -1,0 +1,31 @@
+{
+  "name": "slotforge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-tenant resource & appointment booking platform showcasing IT Architecture and Full-Stack engineering.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,worker,web -c cyan,magenta,green \"npm --workspace=@slotforge/api run dev\" \"npm --workspace=@slotforge/worker run dev\" \"npm --workspace=@slotforge/web run dev\"",
+    "build": "npm --workspace=@slotforge/contracts run build && npm --workspace=@slotforge/observability run build && npm --workspace=@slotforge/api run build && npm --workspace=@slotforge/worker run build && npm --workspace=@slotforge/web run build",
+    "typecheck": "npm --workspace=@slotforge/contracts run typecheck && npm --workspace=@slotforge/observability run typecheck && npm --workspace=@slotforge/api run typecheck && npm --workspace=@slotforge/worker run typecheck && npm --workspace=@slotforge/web run typecheck",
+    "db:migrate": "npm --workspace=@slotforge/api run db:migrate",
+    "db:seed": "npm --workspace=@slotforge/api run db:seed",
+    "test:arch": "depcruise --config .dependency-cruiser.cjs apps packages",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test": "npm run test:arch && npm run test:unit && npm run test:integration",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "concurrently": "^9.1.0",
+    "dependency-cruiser": "^16.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: slotforge-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: slotforge_admin
+      POSTGRES_PASSWORD: slotforge_admin_dev
+      POSTGRES_DB: slotforge
+    ports:
+      - "5433:5432"
+    volumes:
+      - slotforge_pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slotforge_admin -d slotforge"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62
+    container_name: slotforge-jaeger
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686" # Jaeger UI
+      - "4318:4318"   # OTLP HTTP traces
+
+volumes:
+  slotforge_pgdata:

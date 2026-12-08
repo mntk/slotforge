@@ -1,0 +1,58 @@
+name: CI — Build, Architecture Guardrails & Proof Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: slotforge_admin
+          POSTGRES_PASSWORD: slotforge_admin_dev
+          POSTGRES_DB: slotforge
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U slotforge_admin -d slotforge"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_ADMIN_URL: postgres://slotforge_admin:slotforge_admin_dev@127.0.0.1:5433/slotforge
+      DATABASE_URL: postgres://slotforge_app:slotforge_app_dev@127.0.0.1:5433/slotforge
+      WORKER_DATABASE_URL: postgres://slotforge_worker:slotforge_worker_dev@127.0.0.1:5433/slotforge
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build all workspaces & typecheck
+        run: npm run build
+
+      - name: Architecture fitness check (dependency-cruiser)
+        run: npm run test:arch
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Migrate & seed PostgreSQL 16
+        run: |
+          npm run db:migrate
+          npm run db:seed
+
+      - name: Integration & architectural proof tests (Concurrency, RLS, Idempotency, DLQ)
+        run: npm run test:integration
