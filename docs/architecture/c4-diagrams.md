@@ -4,44 +4,44 @@
 
 ```mermaid
 flowchart LR
-    OWNER["Tenant Owner / Staff\n(Manages resources & ops)"] --> SF["SlotForge Platform\nMulti-Tenant Booking & Billing"]
-    CUST["Tenant Customer\n(Reserves slots & pays)"] --> SF
-    PSP["Payment Provider (PSP)\n(Signed HMAC Webhooks)"] -->|POST /api/webhooks/payments| SF
-    SF -->|Async Notifications\n(Email / Webhooks)| MAIL["Downstream Notification Channel"]
-    SF -.->|OTLP HTTP Traces| OBS["Jaeger / OpenTelemetry"]
+    OWNER["Tenant Owner / Staff<br/>(Manages resources & ops)"] --> SF["SlotForge Platform<br/>Multi-Tenant Booking & Billing"]
+    CUST["Tenant Customer<br/>(Reserves slots & pays)"] --> SF
+    PSP["Payment Provider (PSP)<br/>(Signed HMAC Webhooks)"] -->|"POST /api/webhooks/payments"| SF
+    SF -->|"Async Notifications<br/>(Email / Webhooks)"| MAIL["Downstream Notification Channel"]
+    SF -.->|"OTLP HTTP Traces"| OBS["Jaeger / OpenTelemetry"]
 ```
 
 ## Level 2: Container Architecture
 
 ```mermaid
 flowchart TB
-    WEB["apps/web\nReact 18 + Vite (FSD)\nTyped @slotforge/contracts client"]
-    API["apps/api\nFastify Modular Monolith\n(Node.js + TypeScript)"]
-    WORKER["apps/worker\nAsync Outbox Relay\n(Node.js + TypeScript)"]
-    PG[("PostgreSQL 16\nRLS + btree_gist Exclusion\nOutbox + Audit Log")]
-    JAEGER["Jaeger All-in-One\nOTLP Collector + UI"]
+    WEB["apps/web<br/>React 18 + Vite (FSD)<br/>Typed @slotforge/contracts client"]
+    API["apps/api<br/>Fastify Modular Monolith<br/>(Node.js + TypeScript)"]
+    WORKER["apps/worker<br/>Async Outbox Relay<br/>(Node.js + TypeScript)"]
+    PG[("PostgreSQL 16<br/>RLS + btree_gist Exclusion<br/>Outbox + Audit Log")]
+    JAEGER["Jaeger All-in-One<br/>OTLP Collector + UI"]
 
-    WEB -->|HTTPS JSON + JWT\nIdempotency-Key + traceparent| API
-    API -->|slotforge_app role\nNOBYPASSRLS + SET LOCAL| PG
-    WORKER -->|slotforge_worker role\nFOR UPDATE SKIP LOCKED| PG
-    API -.->|OTLP :4318| JAEGER
-    WORKER -.->|OTLP :4318| JAEGER
+    WEB -->|"HTTPS JSON + JWT<br/>Idempotency-Key + traceparent"| API
+    API -->|"slotforge_app role<br/>NOBYPASSRLS + SET LOCAL"| PG
+    WORKER -->|"slotforge_worker role<br/>FOR UPDATE SKIP LOCKED"| PG
+    API -.->|"OTLP :4318"| JAEGER
+    WORKER -.->|"OTLP :4318"| JAEGER
 ```
 
 ## Level 3: API Component Boundaries (Acyclic DAG)
 
 ```mermaid
 flowchart TD
-    ROOT["server.ts\nComposition Root"] --> ID["identity\n(Auth, JWT, RBAC)"]
-    ROOT --> SCH["scheduling\n(Resources, Bookings)"]
-    ROOT --> BIL["billing\n(Invoices, HMAC Webhooks)"]
-    ROOT --> NOTIF["notifications\n(Ops, Audit, Outbox Replay)"]
+    ROOT["server.ts<br/>Composition Root"] --> ID["identity<br/>(Auth, JWT, RBAC)"]
+    ROOT --> SCH["scheduling<br/>(Resources, Bookings)"]
+    ROOT --> BIL["billing<br/>(Invoices, HMAC Webhooks)"]
+    ROOT --> NOTIF["notifications<br/>(Ops, Audit, Outbox Replay)"]
 
-    SCH -->|uses auth guard| ID
-    BIL -->|uses auth guard| ID
-    NOTIF -->|uses auth guard| ID
-    SCH -.->|BillingPort interface\ninjected by Composition Root| BIL
-    BIL -.->|SchedulingConfirmationPort\ninjected by Composition Root| SCH
+    SCH -->|"uses auth guard"| ID
+    BIL -->|"uses auth guard"| ID
+    NOTIF -->|"uses auth guard"| ID
+    SCH -.->|"BillingPort interface<br/>injected by Composition Root"| BIL
+    BIL -.->|"SchedulingConfirmationPort<br/>injected by Composition Root"| SCH
 ```
 
 > Boundary enforcement is automated in CI via `.dependency-cruiser.cjs`.

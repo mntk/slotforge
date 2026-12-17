@@ -26,7 +26,7 @@ Instead of a shallow CRUD demo or premature microservice sprawl, every architect
 
 ```mermaid
 flowchart LR
-    UI["apps/web\nReact + Vite (FSD)\nTyped Contracts Client"] -->|JWT + Idempotency-Key + traceparent| API["apps/api\nFastify Modular Monolith"]
+    UI["apps/web<br/>React + Vite (FSD)<br/>Typed Contracts Client"] -->|"JWT + Idempotency-Key + traceparent"| API["apps/api<br/>Fastify Modular Monolith"]
 
     subgraph MODULES["Bounded Contexts (Strict Facades)"]
         ID["identity"]
@@ -36,10 +36,10 @@ flowchart LR
     end
 
     API --> MODULES
-    MODULES -->|slotforge_app (NOBYPASSRLS)\nSET LOCAL app.current_tenant_id| PG[("PostgreSQL 16\nFORCE RLS + btree_gist\noutbox_events + audit_logs")]
-    WORKER["apps/worker\nslotforge_worker (Least Privilege)"] -->|FOR UPDATE SKIP LOCKED| PG
-    API -.->|OTLP HTTP| JAEGER["Jaeger UI (:16686)"]
-    WORKER -.->|OTLP HTTP| JAEGER
+    MODULES -->|"slotforge_app (NOBYPASSRLS)<br/>SET LOCAL app.current_tenant_id"| PG[("PostgreSQL 16<br/>FORCE RLS + btree_gist<br/>outbox_events + audit_logs")]
+    WORKER["apps/worker<br/>slotforge_worker (Least Privilege)"] -->|"FOR UPDATE SKIP LOCKED"| PG
+    API -.->|"OTLP HTTP"| JAEGER["Jaeger UI (:16686)"]
+    WORKER -.->|"OTLP HTTP"| JAEGER
 ```
 
 ### Architectural Proof Points
