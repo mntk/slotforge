@@ -1,4 +1,20 @@
-# SlotForge — Multi-Tenant Resource & Appointment Booking Platform
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/hero-banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./docs/assets/hero-banner-light.svg">
+  <img alt="SlotForge — Multi-tenant resource & appointment booking platform with boundaries enforced in CI and PostgreSQL 16" src="./docs/assets/hero-banner-dark.svg" width="100%">
+</picture>
+
+<p align="center">
+  <strong>Multi-Tenant Resource &amp; Appointment Booking Platform</strong>
+</p>
+<p align="center">
+  <a href="#system-architecture">System Architecture</a> ·
+  <a href="#architectural-proof-points">Proof Points</a> ·
+  <a href="#quick-start-local">Quick Start</a> ·
+  <a href="#architecture-documentation">ADRs &amp; Threat Model</a> ·
+  <a href="#scaling--evolution-what-breaks-first-at-10x-and-100x">Scaling at 10x/100x</a> ·
+  <a href="SECURITY.md">Security Policy</a>
+</p>
 
 **SlotForge** is a full-stack **IT Architecture & Systems Engineering showcase** built as a strictly enforced **Modular Monolith** with an independently scalable **Async Outbox Worker**, **PostgreSQL 16 Row-Level Security (RLS)**, **GiST Double-Booking Exclusion Constraints**, **HMAC-Signed Idempotent Webhooks**, and **End-to-End OpenTelemetry Tracing**.
 
