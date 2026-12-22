@@ -28,3 +28,7 @@ npm run test:integration   # live PostgreSQL 16 RLS, concurrency, idempotency & 
 ## Reporting a Vulnerability
 
 Please report security issues privately through GitHub Security Advisories / private vulnerability reporting on this repository rather than opening a public issue.
+
+## Production database role isolation
+
+The checked-in local demo and CI credentials are public fixtures, not production credentials. Do not reuse them or expose the demo endpoints outside an isolated development environment. The `slotforge_worker` role has `BYPASSRLS` for cross-tenant outbox processing; treat it as privileged. Provision a separate worker identity and secret, restrict network access to the worker deployment, grant only the table/operation privileges it requires, and restrict the API to the `NOBYPASSRLS` application role. Disable demo seeding and demo authentication routes before production. Audit cross-tenant worker access and use a managed secret store with rotation; the current repository is an architecture showcase, not a production deployment configuration.
